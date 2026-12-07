@@ -1,0 +1,37 @@
+# Runs the same gate as the agent and the people: `npm run check`.
+# CI is the last line, not the first: the agent runs the gate before it commits,
+# and this catches what slipped through (a skipped run, a "works on my machine").
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - run: npm ci
+
+      - name: Gate (hygiene, format, typecheck, tests, build)
+        run: npm run check
+
+  # Browser tests (`npm run test:e2e`) are not run here: they need installed browsers
+  # and take longer. Add a job with `npx playwright install --with-deps chrome firefox webkit`
+  # and `npm run test:e2e` when your team wants CI to own that check too.
