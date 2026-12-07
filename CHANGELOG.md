@@ -11,6 +11,7 @@ All notable changes to this template. Versions follow [Semantic Versioning](http
 - CI for the template (`.github/workflows/ci.yml`): repository hygiene, example sync check and the example's `npm run check`.
 - CI for the example (`examples/monorepo/.github/workflows/ci.yml`): runs `npm run check`.
 - `sync-example.mjs` drops blocks marked `<!-- TEMPLATE-ONLY:START -->` … `<!-- TEMPLATE-ONLY:END -->` from the copies.
+- README: "Where to start" section naming three skills for a first week.
 - README: links to the audit questions, the free review and the setup service.
 
 ## [0.1.0] — 2026-11-03

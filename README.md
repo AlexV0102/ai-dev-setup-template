@@ -56,6 +56,16 @@ npm run check && npm run test:e2e
 
 Everything is already wired: the agent rules, skills, subagents and hooks, the gate and the browser tests. Replace the greeting feature with your own, then update the "Project specifics" section of `AGENTS.md`. In your copy, the setup files are yours to edit; the generation note only applies inside this template. `npm run test:e2e` runs Chrome (your installed Google Chrome), Firefox and WebKit; install the last two once with `npx playwright install firefox webkit`, or drop projects from `playwright.config.ts`.
 
+## Where to start if you are new to skills
+
+Twelve skills is a lot on day one. Start with three, on small real tasks:
+
+1. **`ecc-plan`** before anything that touches more than one module: you read the plan before any code exists.
+2. **`ecc-verify`** before you call something done: it runs the checks and reports PASS, FAIL or NOT RUN instead of "tests pass".
+3. **`ecc-code-review`** on the diff: a second read that gets the change, not the author's summary.
+
+When these feel routine, switch to **`stage`**, which runs the whole loop for one task, and add **`adversarial-review`** before pull requests.
+
 ## Adopt it in an existing repo (~15 minutes)
 
 1. **Copy the files** into your repository root:
