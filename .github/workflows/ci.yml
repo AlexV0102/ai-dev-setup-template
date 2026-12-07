@@ -1,0 +1,44 @@
+# Runs on every pull request and on pushes to main.
+# The template has no gate of its own, so CI checks three things:
+# the template repo stays clean, the example's copies of the setup are in sync,
+# and the example passes its own gate (`npm run check`).
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: examples/monorepo/.node-version
+          cache: npm
+          cache-dependency-path: examples/monorepo/package-lock.json
+
+      - name: Repository hygiene (template)
+        run: node scripts/check-repo-hygiene.mjs
+
+      - name: Install example dependencies
+        working-directory: examples/monorepo
+        run: npm ci
+
+      - name: Example setup is in sync with the template
+        run: node scripts/sync-example.mjs --check
+
+      - name: Example gate
+        working-directory: examples/monorepo
+        run: npm run check

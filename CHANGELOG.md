@@ -2,6 +2,17 @@
 
 All notable changes to this template. Versions follow [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+
+- `docs/audit.md`: twenty questions to check whether a repo is ready for an agent, each with the problem it catches.
+- `.github/pull_request_template.md`: asks for evidence (PASS, FAIL, NOT RUN), reviews, risk and rollback, and whether a person read the whole diff. Synced into the example.
+- CI for the template (`.github/workflows/ci.yml`): repository hygiene, example sync check and the example's `npm run check`.
+- CI for the example (`examples/monorepo/.github/workflows/ci.yml`): runs `npm run check`.
+- `sync-example.mjs` drops blocks marked `<!-- TEMPLATE-ONLY:START -->` … `<!-- TEMPLATE-ONLY:END -->` from the copies.
+- README: links to the audit questions, the free review and the setup service.
+
 ## [0.1.0] — 2026-11-03
 
 ### Added

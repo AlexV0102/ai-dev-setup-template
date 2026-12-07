@@ -2,6 +2,8 @@
 
 A drop-in set of rules, skills, subagents, hooks and tracker templates for working with coding agents (Claude Code first; Codex and other agents through `AGENTS.md`). It is extracted from the setup of a real full-stack TypeScript monorepo that was built almost entirely with an agent, stage by stage.
 
+Not sure where your repo stands? Start with the [audit questions](docs/audit.md), or the free checklist *10 things to set up before your team uses Claude Code* (**TODO: checklist link**).
+
 ## The problem
 
 An agent without rules optimizes for "the task looks done":
@@ -21,12 +23,14 @@ None of this is malice; it is missing context. This template supplies the contex
 | [`AGENTS.md`](AGENTS.md) | The rules every agent reads. Placeholders like `{{PROJECT_NAME}}`, `{{CHECK_COMMAND}}`, `{{TASK_TRACKER_URL}}`. Each rule has a one-line *why*. |
 | [`CLAUDE.md`](CLAUDE.md) | Imports `AGENTS.md` (one source of truth) and adds commands and Claude Code specifics. |
 | [`docs/workflow.md`](docs/workflow.md) | The full loop, status flow, what a review checks, evidence format, release gates. |
+| [`docs/audit.md`](docs/audit.md) | Twenty questions to check whether a repo is ready for an agent, each with the problem it catches. |
 | [`docs/architecture-rules.md`](docs/architecture-rules.md) | Feature modules, layer responsibilities, dependency direction, contracts, monorepo rules; TypeScript/npm-workspaces example. |
 | [`.claude/agents/`](.claude/agents) | `planner`, `architect`, `code-reviewer`, `security-reviewer`, `tdd-guide`, `e2e-runner`, `build-error-resolver`, `refactor-cleaner`, `doc-updater`, `review-skeptic`. Read-only where they review. |
 | [`.claude/skills/`](.claude/skills) | `stage` (the whole loop for one task), `adversarial-review` (finder + skeptic before a PR), `compact-instructions`, and nine `ecc-*` step skills: plan, tdd, verify, code-review, security-review, e2e, build-fix, refactor-clean, update-docs. |
 | [`.claude/rules/`](.claude/rules) | `comments-and-tests` and `public-messages` (always loaded) and `migrations` (path-scoped example: loads only for migration files). |
 | [`.claude/hooks/`](.claude/hooks) | `guard-long-running` blocks foreground dev servers and watchers; `require-review-record` blocks `gh pr create` without a review record. |
 | [`.claude/settings.json`](.claude/settings.json) | Registers the hooks and denies reading local `.env` files. |
+| [`.github/`](.github) | A pull request template that asks for evidence (PASS, FAIL, NOT RUN) and whether a person read the whole diff, and CI that runs the gate. The example has its own [`ci.yml`](examples/monorepo/.github/workflows/ci.yml) running `npm run check`. |
 | [`scripts/check-repo-hygiene.mjs`](scripts/check-repo-hygiene.mjs) | Fails the gate if Git tracks env files, databases, keys, build or test output. |
 | [`templates/`](templates) | Task, milestone, requirement, edge-case matrix and verification matrix. Plain Markdown: paste into Notion, Linear, Jira, GitHub Issues or keep in the repo. |
 | [`examples/example-task.md`](examples/example-task.md) | A filled-in task for a fictional feature, with three stages and their evidence. |
@@ -60,6 +64,7 @@ Everything is already wired: the agent rules, skills, subagents and hooks, the g
    git clone --depth 1 https://github.com/AlexV0102/ai-dev-setup-template.git /tmp/ai-dev-setup
    cd your-repo
    cp -R /tmp/ai-dev-setup/{AGENTS.md,CLAUDE.md,.claude,docs,templates} .
+   mkdir -p .github && cp /tmp/ai-dev-setup/.github/pull_request_template.md .github/
    mkdir -p scripts && cp /tmp/ai-dev-setup/scripts/check-repo-hygiene.mjs scripts/
    ```
 
@@ -79,7 +84,7 @@ Everything is already wired: the agent rules, skills, subagents and hooks, the g
    "check": "node scripts/check-repo-hygiene.mjs && prettier --check . && tsc -b && npm test && npm run build"
    ```
 
-   Run it once, fix what it finds, and adjust the patterns in `check-repo-hygiene.mjs` to your repo.
+   Run it once, fix what it finds, and adjust the patterns in `check-repo-hygiene.mjs` to your repo. Then run the same command in CI: [`examples/monorepo/.github/workflows/ci.yml`](examples/monorepo/.github/workflows/ci.yml) is a starting point for GitHub Actions.
 
 4. **Check the hooks.** They need Node.js 18+ on `PATH`. Adjust the command patterns in `guard-long-running.mjs` for your dev scripts. If you do not use the PR review gate, remove `require-review-record` from `.claude/settings.json`.
 
@@ -106,6 +111,13 @@ The rules are written in terms of responsibilities, not frameworks. To port them
 - **Evidence over claims.** PASS, FAIL or NOT RUN, with the command and the commit.
 - **Automate what people forget.** Hooks and scripts for the rules that must not depend on attention.
 - **Keep it small.** Long instructions dilute the important ones; use path-scoped rules and on-demand skills for the rest.
+
+## Help with setup
+
+The template covers what can be written down. What it cannot do is look at your repo: which rules your agent actually breaks, which checks your team skips, where the gate is missing.
+
+- **Free 10-minute review.** Send a link to your `CLAUDE.md` or `AGENTS.md` (a public repo or a gist, company details removed) and get a recorded walkthrough against the [audit questions](docs/audit.md): what to keep, what to cut, what to automate. **TODO: link to request the free review**
+- **Setup for your team.** A fixed-scope engagement: audit of one repo, rules and skills fitted to it, review loop and CI gate wired in, and a session with the team. Details and prices: **TODO: link to the service page**
 
 ## Credits
 

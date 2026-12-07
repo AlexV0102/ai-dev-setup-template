@@ -24,6 +24,7 @@ const SYNCED = [
   'docs',
   'templates',
   'scripts/check-repo-hygiene.mjs',
+  '.github/pull_request_template.md',
 ];
 const VALUES = {
   PROJECT_NAME: 'Example monorepo',
@@ -56,6 +57,7 @@ function files(path) {
 function fill(text) {
   return text
     .replace(/<!-- TEMPLATE:[\s\S]*?-->\n\n?/g, '')
+    .replace(/<!-- TEMPLATE-ONLY:START -->[\s\S]*?<!-- TEMPLATE-ONLY:END -->\n?/g, '')
     .replace(/\{\{([A-Z0-9_]+)\}\}/g, (match, key) => VALUES[key] ?? match);
 }
 
